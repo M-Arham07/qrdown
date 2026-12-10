@@ -70,7 +70,6 @@ export async function POST(req: Request) {
 
     await objectStorageService.putObject(objectKey, fileBuffer, mimeType);
 
-    const expiresAt = Date.now() + 3600 * 1000;
     const transferRecord = {
       transferId,
       objectKey,
@@ -78,10 +77,10 @@ export async function POST(req: Request) {
       fileSize: fileBuffer.length,
       contentType: mimeType,
       createdAt: Date.now(),
-      expiresAt,
+      expiresAt: null, // permanent: kept until deleted
     };
 
-    await sessionStore.set(`cli:${transferId}`, transferRecord, 3600);
+    await sessionStore.set(`cli:${transferId}`, transferRecord);
 
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrdown.vercel.app";
     const downloadUrl = `${baseUrl}/api/cli/${transferId}`;
@@ -96,7 +95,7 @@ export async function POST(req: Request) {
         fileSize: fileBuffer.length,
         downloadUrl,
         command,
-        expiresInSeconds: 3600,
+        expiresInSeconds: null,
         author: "M-Arham07",
       });
     }
@@ -113,7 +112,7 @@ File Name:     ${fileName}
 File Size:     ${sizeStr}
 Download URL:  ${downloadUrl}
 Download Cmd:  ${command}
-Expires In:    1 hour (3600s)
+Expires In:    never (permanent)
 Engineered by: M-Arham07 (https://github.com/M-Arham07)
 --------------------------------------------------------------------------------
 `;

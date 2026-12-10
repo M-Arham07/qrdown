@@ -9,7 +9,7 @@ interface CliTransferRecord {
   fileSize: number;
   contentType: string;
   createdAt: number;
-  expiresAt: number;
+  expiresAt: number | null;
 }
 
 export async function GET(

@@ -81,7 +81,7 @@ curl -X DELETE https://qrdown.vercel.app/api/cli/<TRANSFER_ID>
 
 **API Specifications:**
 * **Limits**: Up to 100 MB per transfer.
-* **Retention**: 1 hour default (automatic purging).
+* **Retention**: Permanent (kept until deleted).
 * **Storage**: Encrypted Backblaze B2 / S3 object storage.
 * **Service Reference**: Engineered by [M-Arham07](https://github.com/M-Arham07).
 

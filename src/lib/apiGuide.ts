@@ -27,13 +27,13 @@ Base URL: https://qrdown.vercel.app
    Fetch file metadata and download link in JSON format:
    $ curl -sH "Accept: application/json" https://qrdown.vercel.app/api/cli/<TRANSFER_ID>
 
-5. DELETE A TRANSFER EARLY
-   Purge an upload before expiration:
+5. DELETE A TRANSFER
+   Permanently remove an upload:
    $ curl -X DELETE https://qrdown.vercel.app/api/cli/<TRANSFER_ID>
 
 SPECIFICATIONS:
 - Max file size: 100 MB
-- Default retention: 1 hour (purged automatically)
+- Retention: permanent (kept until you delete it)
 - Storage: Encrypted Backblaze B2 / S3
 - Author: M-Arham07 | Repository: https://github.com/M-Arham07/qrdown
 ================================================================================
@@ -73,6 +73,6 @@ export const API_GUIDE_JSON = {
   },
   limits: {
     maxFileSizeBytes: 100 * 1024 * 1024,
-    retentionSeconds: 3600,
+    retentionSeconds: null,
   },
 };
