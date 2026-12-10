@@ -38,6 +38,17 @@ export const sessionStore = {
     memoryStore.set(key, { value: serialized, expiresAt });
   },
 
+  /** Atomically stores a value only if the key is free. Returns false if taken. */
+  async setIfAbsent(key: string, value: unknown, exSeconds: number): Promise<boolean> {
+    if (redis) {
+      const result = await redis.set(key, JSON.stringify(value), { nx: true, ex: exSeconds });
+      return result === "OK";
+    }
+    if ((await this.get(key)) !== null) return false;
+    await this.set(key, value, exSeconds);
+    return true;
+  },
+
   async get<T>(key: string): Promise<T | null> {
     if (redis) {
       const data = await redis.get<string | object>(key);

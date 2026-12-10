@@ -10,6 +10,7 @@ interface CliTransferRecord {
   contentType: string;
   createdAt: number;
   expiresAt: number | null;
+  pending?: boolean;
 }
 
 export async function GET(
@@ -21,7 +22,7 @@ export async function GET(
     const transferId = id.toUpperCase();
     const record = await sessionStore.get<CliTransferRecord>(`cli:${transferId}`);
 
-    if (!record) {
+    if (!record || record.pending) {
       const accept = req.headers.get("accept") || "";
       if (accept.includes("application/json")) {
         return NextResponse.json(
@@ -80,7 +81,7 @@ export async function DELETE(
     const transferId = id.toUpperCase();
     const record = await sessionStore.get<CliTransferRecord>(`cli:${transferId}`);
 
-    if (!record) {
+    if (!record || record.pending) {
       return NextResponse.json(
         { error: "Transfer not found or already purged" },
         { status: 404 }

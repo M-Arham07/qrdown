@@ -16,6 +16,9 @@ Base URL: https://qrdown.vercel.app
    $ echo "hello world" | curl -F "file=@-" https://qrdown.vercel.app/api/cli
    $ cat archive.tar.gz | curl -F "file=@-" https://qrdown.vercel.app/api/cli
 
+   Choose your own code (4-32 letters, numbers, - or _; not case sensitive):
+   $ curl -F "file=@document.pdf" -F "code=Hello6757" https://qrdown.vercel.app/api/cli
+
 3. DOWNLOAD A FILE
    Download and preserve the remote filename:
    $ curl -sLOJ https://qrdown.vercel.app/api/cli/<TRANSFER_ID>
@@ -48,7 +51,7 @@ export const API_GUIDE_JSON = {
     upload: {
       method: "POST",
       path: "/api/cli",
-      description: "Upload a file or piped binary stream.",
+      description: "Upload a file or piped binary stream. Optional 'code' form field sets a case-insensitive custom code.",
       example: 'curl -F "file=@report.pdf" https://qrdown.vercel.app/api/cli',
     },
     download: {

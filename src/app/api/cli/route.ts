@@ -8,6 +8,9 @@ import { customAlphabet } from "nanoid";
 // 6-character unambiguous alphanumeric code (no 0/O, 1/I)
 const generateTransferId = customAlphabet("23456789ABCDEFGHJKLMNPQRSTUVWXYZ", 6);
 
+// Optional user-chosen code, matched case-insensitively
+const CUSTOM_CODE_PATTERN = /^[A-Za-z0-9_-]{4,32}$/;
+
 export async function GET(req: Request) {
   const accept = req.headers.get("accept") || "";
   if (accept.includes("application/json")) {
@@ -22,15 +25,20 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  let reservedKey: string | null = null;
   try {
     const contentTypeHeader = req.headers.get("content-type") || "";
     let fileBuffer: Buffer | null = null;
     let fileName = "file.bin";
     let mimeType = "application/octet-stream";
+    let customCode =
+      req.headers.get("x-code") || new URL(req.url).searchParams.get("code") || "";
 
     if (contentTypeHeader.includes("multipart/form-data")) {
       const formData = await req.formData();
       const fileEntry = formData.get("file") || formData.get("upload");
+      const codeEntry = formData.get("code");
+      if (typeof codeEntry === "string" && codeEntry) customCode = codeEntry;
 
       if (!fileEntry || !(fileEntry instanceof Blob)) {
         return NextResponse.json(
@@ -64,9 +72,30 @@ export async function POST(req: Request) {
       );
     }
 
-    const transferId = generateTransferId();
+    if (customCode && !CUSTOM_CODE_PATTERN.test(customCode)) {
+      return NextResponse.json(
+        { error: "Code must be 4-32 characters: letters, numbers, - or _" },
+        { status: 400 }
+      );
+    }
+
+    // Reserve the code before uploading so an existing file is never overwritten.
+    // The reservation expires by itself if the upload never finishes.
+    let transferId = customCode || generateTransferId();
+    let lookupId = transferId.toUpperCase();
+    while (!(await sessionStore.setIfAbsent(`cli:${lookupId}`, { pending: true }, 300))) {
+      if (customCode) {
+        return NextResponse.json(
+          { error: `Code "${customCode}" is already taken` },
+          { status: 409 }
+        );
+      }
+      transferId = generateTransferId();
+      lookupId = transferId;
+    }
+    reservedKey = `cli:${lookupId}`;
     const safeName = encodeURIComponent(fileName.replace(/[^a-zA-Z0-9._-]/g, "_"));
-    const objectKey = `transfers/cli_${transferId}/${safeName}`;
+    const objectKey = `transfers/cli_${lookupId}/${safeName}`;
 
     await objectStorageService.putObject(objectKey, fileBuffer, mimeType);
 
@@ -80,7 +109,8 @@ export async function POST(req: Request) {
       expiresAt: null, // permanent: kept until deleted
     };
 
-    await sessionStore.set(`cli:${transferId}`, transferRecord);
+    await sessionStore.set(reservedKey, transferRecord);
+    reservedKey = null;
 
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://qrdown.vercel.app";
     const downloadUrl = `${baseUrl}/api/cli/${transferId}`;
@@ -123,6 +153,7 @@ Engineered by: M-Arham07 (https://github.com/M-Arham07)
     });
   } catch (error) {
     console.error("CLI upload error:", error);
+    if (reservedKey) await sessionStore.del(reservedKey).catch(() => {});
     return NextResponse.json(
       { error: "Internal server error during upload" },
       { status: 500 }
