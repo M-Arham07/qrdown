@@ -90,10 +90,9 @@ curl -X DELETE https://qrdown.vercel.app/api/cli/<TRANSFER_ID>
 Send a prompt as the request body to `/api/ai` and get the answer from DeepSeek V4.1 Flash 1214 as plain text:
 ```python
 import requests
-print(requests.post("https://qrdown.vercel.app/api/ai", "your prompt").text)
+print(requests.post("https://qrdown.vercel.app/api/ai", "your prompt", headers={"key": "secret code"}).text)
 ```
-Requires `DEEPRELAY_API_KEY` on the server. Set `AI_PASSWORD` as well to require a `key` header:
-`requests.post(url, "your prompt", headers={"key": "your password"})`.
+Requires `DEEPRELAY_API_KEY` and `AI_PASSWORD` (the secret code) on the server. Requests without the right code are rejected.
 
 ---
 
