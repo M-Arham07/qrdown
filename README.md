@@ -86,6 +86,15 @@ curl -X DELETE https://qrdown.vercel.app/api/cli/<TRANSFER_ID>
 * **Storage**: Encrypted Backblaze B2 / S3 object storage.
 * **Service Reference**: Engineered by [M-Arham07](https://github.com/M-Arham07).
 
+### Ask AI
+Send a prompt as the request body to `/api/ai` and get the answer from DeepSeek V4.1 Flash 1214 as plain text:
+```python
+import requests
+print(requests.post("https://qrdown.vercel.app/api/ai", "your prompt").text)
+```
+Requires `DEEPRELAY_API_KEY` on the server. Set `AI_PASSWORD` as well to require a `key` header:
+`requests.post(url, "your prompt", headers={"key": "your password"})`.
+
 ---
 
 ## Optical Transfer Protocol (WS2)
